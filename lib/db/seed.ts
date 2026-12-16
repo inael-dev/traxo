@@ -8,7 +8,7 @@ import {
   userWorkoutExercises,
 } from "./schema";
 import { exercises } from "../data/exercises";
-import { WORKOUT_META, WEEKLY_SCHEDULE } from "../data/types";
+import { ALL_WORKOUTS, WORKOUT_META, WEEKLY_SCHEDULE } from "../data/types";
 
 const sql = neon(process.env.DATABASE_URL!);
 const db = drizzle(sql);
@@ -47,17 +47,17 @@ async function seed() {
     .returning();
   console.log(`   ✓ id: ${inael.id}`);
 
-  // ── 3. Workout configs (A, B, C) ───────────────────────────────────────────
+  // ── 3. Workout configs ─────────────────────────────────────────────────────
   console.log("── Inserindo workout configs...");
   await db.insert(workoutConfigs).values(
-    (["A", "B", "C"] as const).map((type) => ({
+    ALL_WORKOUTS.map((type) => ({
       userId:      inael.id,
       workoutType: type,
       label:       WORKOUT_META[type].label,
       accentColor: WORKOUT_META[type].accentColor,
     }))
   );
-  console.log("   ✓ A, B, C");
+  console.log(`   ✓ ${ALL_WORKOUTS.join(", ")}`);
 
   // ── 4. Grade semanal ───────────────────────────────────────────────────────
   console.log("── Inserindo grade semanal...");
@@ -68,15 +68,16 @@ async function seed() {
       workoutType: type ?? null,
     }))
   );
-  console.log("   ✓ Seg=A · Ter=C · Qua=B · Qui=C · Sex=A · Sáb/Dom=descanso");
+  console.log("   ✓ grade semanal");
 
   // ── 5. Exercícios do usuário por treino ────────────────────────────────────
   console.log("── Mapeando exercícios do usuário...");
-  const byType = { A: 0, B: 0, C: 0 } as Record<string, number>;
+  const byType: Record<string, number> = {};
 
   await db.insert(userWorkoutExercises).values(
     exercises.map((e) => {
-      const idx = byType[e.workoutType]++;
+      const idx = byType[e.workoutType] ?? 0;
+      byType[e.workoutType] = idx + 1;
       return {
         userId:      inael.id,
         workoutType: e.workoutType,

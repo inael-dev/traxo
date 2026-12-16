@@ -16,11 +16,9 @@ import { getUserWeights } from "@/lib/actions/weights";
 type Props = {
   type: WorkoutType;
   exercises: Exercise[];
-  muscleGroups: string[];
 };
 
-
-export function WorkoutSession({ type, exercises, muscleGroups }: Props) {
+export function WorkoutSession({ type, exercises }: Props) {
   const router = useRouter();
   const startWorkout = useGymStore((s) => s.startWorkout);
   const setSessionId = useGymStore((s) => s.setSessionId);
@@ -41,11 +39,6 @@ export function WorkoutSession({ type, exercises, muscleGroups }: Props) {
 
   const totalSets = exercises.reduce((acc, e) => acc + e.sets, 0);
   const progress = totalSets > 0 ? (completedSets / totalSets) * 100 : 0;
-
-  const groups = muscleGroups.map((group) => ({
-    group,
-    exercises: exercises.filter((e) => e.muscleGroup === group),
-  }));
 
   async function handleFinish() {
     if (sessionId) await completeSession(sessionId);
@@ -87,7 +80,7 @@ export function WorkoutSession({ type, exercises, muscleGroups }: Props) {
             {meta.label}
           </span>
           <h1 className="text-3xl font-black text-white leading-tight mt-0.5">
-            {meta.muscleGroups.join(" & ")}
+            {meta.title}
           </h1>
         </div>
       </div>
@@ -98,24 +91,10 @@ export function WorkoutSession({ type, exercises, muscleGroups }: Props) {
       </div>
 
       {/* Lista de exercícios */}
-      <div className="flex-1 px-4 py-5 space-y-7 pb-6">
-        {groups.map(({ group, exercises: groupExercises }) => (
-          <section key={group}>
-            <div className="flex items-center gap-2 mb-3">
-              <div
-                className="h-3 w-[3px] rounded-full"
-                style={{ backgroundColor: meta.accentColor }}
-              />
-              <h2 className="text-[11px] font-bold uppercase tracking-widest text-muted-foreground">
-                {group}
-              </h2>
-            </div>
-            <div className="space-y-3">
-              {groupExercises.map((ex) => (
-                <ExerciseCard key={ex.id} exercise={ex} accentColor={meta.accentColor} />
-              ))}
-            </div>
-          </section>
+      {/* Na ordem do plano, sem agrupar por músculo */}
+      <div className="flex-1 px-4 py-5 space-y-3 pb-6">
+        {exercises.map((ex) => (
+          <ExerciseCard key={ex.id} exercise={ex} accentColor={meta.accentColor} />
         ))}
       </div>
 

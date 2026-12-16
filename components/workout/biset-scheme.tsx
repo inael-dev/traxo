@@ -5,11 +5,17 @@ type Props = {
   sets: number;
 };
 
+// "10", "6–10" ou "30–60 s"
+export function formatReps(r: RepsScheme): string {
+  const base = r.repsMax ? `${r.reps}–${r.repsMax}` : `${r.reps}`;
+  return r.unit ? `${base} ${r.unit}` : base;
+}
+
 export function BisetScheme({ repsScheme, sets }: Props) {
   if (repsScheme.length === 1) {
     return (
       <span className="text-muted-foreground text-xs">
-        {sets}×{repsScheme[0].reps} reps
+        {sets}×{formatReps(repsScheme[0])}{repsScheme[0].unit ? "" : " reps"}
       </span>
     );
   }
@@ -37,7 +43,7 @@ export function BisetScheme({ repsScheme, sets }: Props) {
                   : "text-xs text-amber-400 font-medium"
               }
             >
-              {r.reps} reps
+              {formatReps(r)}{r.unit ? "" : " reps"}
             </span>
             {r.note && (
               <span className="text-[10px] text-amber-500/80 italic">
@@ -57,13 +63,14 @@ export function BisetLabel({ repsScheme, sets }: Props) {
   if (repsScheme.length === 1) {
     return (
       <span className="text-muted-foreground text-xs">
-        {sets}×{repsScheme[0].reps}
+        {sets}×{formatReps(repsScheme[0])}
+        {repsScheme[0].note && ` ${repsScheme[0].note}`}
       </span>
     );
   }
   return (
     <span className="text-amber-400 text-xs font-semibold">
-      {sets}×{repsScheme.map((r) => r.reps).join("→")} ⚡
+      {sets}×{repsScheme.map(formatReps).join("→")} ⚡
     </span>
   );
 }

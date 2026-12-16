@@ -5,10 +5,8 @@ import { Dumbbell, ChevronRight } from "lucide-react";
 import { BottomNav } from "@/components/bottom-nav";
 import { getTodayWorkout, formatTodayDate } from "@/lib/workout-utils";
 import { countByWorkout } from "@/lib/data/exercises";
-import { WORKOUT_META } from "@/lib/data/types";
+import { ALL_WORKOUTS, WORKOUT_META } from "@/lib/data/types";
 import type { WorkoutType } from "@/lib/data/types";
-
-const ALL_WORKOUTS: WorkoutType[] = ["A", "B", "C"];
 
 export default function HomePage() {
   // Runs client-side → device timezone, not server UTC
@@ -83,7 +81,7 @@ function TodayCard({ type }: { type: WorkoutType }) {
         <div className="absolute inset-0 p-5 flex flex-col justify-between">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-bold uppercase tracking-widest text-white/80">
-              Treino {type} · hoje
+              {meta.label} · hoje
             </span>
             <div className="w-9 h-9 rounded-full bg-white/20 flex items-center justify-center backdrop-blur-sm">
               <ChevronRight size={16} className="text-white" />
@@ -92,7 +90,7 @@ function TodayCard({ type }: { type: WorkoutType }) {
 
           <div>
             <h3 className="text-2xl font-black text-white leading-tight">
-              {meta.muscleGroups.join(" & ")}
+              {meta.title}
             </h3>
             <p className="text-white/70 text-sm mt-1.5 flex items-center gap-1.5">
               <Dumbbell size={12} />
@@ -140,7 +138,7 @@ function WorkoutCard({ type, isToday }: { type: WorkoutType; isToday: boolean })
                 className="text-[11px] font-bold uppercase tracking-widest"
                 style={{ color: meta.accentColor }}
               >
-                Treino {type}
+                {meta.label}
               </span>
               {isToday && (
                 <span
@@ -152,7 +150,7 @@ function WorkoutCard({ type, isToday }: { type: WorkoutType; isToday: boolean })
               )}
             </div>
             <h3 className="font-bold text-[15px] text-foreground leading-snug">
-              {meta.muscleGroups.join(" & ")}
+              {meta.title}
             </h3>
             <p className="text-xs text-muted-foreground mt-0.5">
               {count} exercícios

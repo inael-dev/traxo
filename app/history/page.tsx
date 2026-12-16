@@ -58,7 +58,7 @@ export default async function HistoryPage() {
                     </div>
                     <div>
                       <p className="font-semibold text-sm leading-tight">
-                        {meta?.label ?? session.workoutType}
+                        {meta ? `${meta.label} · ${meta.title}` : `Treino ${session.workoutType}`}
                       </p>
                       <p className="text-[11px] text-muted-foreground mt-0.5">
                         {formatDate(session.startedAt)}

@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { WORKOUT_META } from "@/lib/data/types";
+import { ALL_WORKOUTS, WORKOUT_META } from "@/lib/data/types";
 import { getExercisesByWorkout } from "@/lib/data/exercises";
 import { WorkoutSession } from "@/components/workout/workout-session";
 import type { WorkoutType } from "@/lib/data/types";
@@ -14,14 +14,10 @@ export default async function WorkoutPage({ params }: Props) {
   const exercises = getExercisesByWorkout(type as WorkoutType);
 
   return (
-    <WorkoutSession
-      type={type as WorkoutType}
-      exercises={exercises}
-      muscleGroups={meta.muscleGroups}
-    />
+    <WorkoutSession type={type as WorkoutType} exercises={exercises} />
   );
 }
 
 export function generateStaticParams() {
-  return [{ type: "A" }, { type: "B" }, { type: "C" }];
+  return ALL_WORKOUTS.map((type) => ({ type }));
 }

@@ -1,5 +1,5 @@
-const CACHE = "gymapp-v1.10";
-const PRECACHE = ["/", "/workout/A", "/workout/B", "/workout/C"];
+const CACHE = "gymapp-v1.11";
+const PRECACHE = ["/", "/workout/1", "/workout/2", "/workout/3", "/workout/4", "/workout/5"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(

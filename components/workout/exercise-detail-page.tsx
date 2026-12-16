@@ -27,7 +27,7 @@ export function ExerciseDetailPage({ type, exercises, currentIndex }: Props) {
   const prevEx = currentIndex > 0 ? exercises[currentIndex - 1] : null;
   const nextEx = currentIndex < exercises.length - 1 ? exercises[currentIndex + 1] : null;
   const isBiset = exercise.repsScheme.length > 1;
-  const videoUrl = getVideoUrl(exercise.id);
+  const videoUrl = getVideoUrl(exercise);
 
   const toggleSet = useGymStore((s) => s.toggleSet);
   const isCompleted = useGymStore((s) => s.isCompleted);
