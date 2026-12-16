@@ -1,93 +1,87 @@
 "use client";
 import { useEffect, useState } from "react";
-import { X, Timer } from "lucide-react";
+import { Timer, X } from "lucide-react";
 import { useGymStore } from "@/store/gym-store";
 
-export function RestTimer() {
+// Descanso em barra compacta: não cobre a tela, então dá para ajustar a carga
+// ou ver o vídeo enquanto conta. O tempo vem do horário de término, não de um
+// contador, e por isso continua certo se o celular bloquear.
+//   floating → flutua no rodapé (lista de exercícios)
+//   inline   → ocupa lugar no layout (barra de ações do detalhe)
+export function RestTimer({ variant = "floating" }: { variant?: "floating" | "inline" }) {
   const timer = useGymStore((s) => s.timer);
   const dismiss = useGymStore((s) => s.dismissTimer);
-  const [remaining, setRemaining] = useState(0);
+  const addRest = useGymStore((s) => s.addRest);
+  const [now, setNow] = useState(() => Date.now());
 
   useEffect(() => {
     if (!timer) return;
-    setRemaining(timer.seconds);
-    const id = setInterval(() => {
-      setRemaining((prev) => {
-        if (prev <= 1) {
-          clearInterval(id);
-          dismiss();
-          return 0;
-        }
-        return prev - 1;
-      });
-    }, 1000);
+    const id = setInterval(() => setNow(Date.now()), 250);
     return () => clearInterval(id);
-  }, [timer, dismiss]);
+  }, [timer]);
+
+  const remainingMs = timer ? timer.endsAt - now : 0;
+  const finished = !!timer && remainingMs <= 0;
+
+  useEffect(() => {
+    if (!finished) return;
+    navigator.vibrate?.([180, 90, 180]);
+    const id = setTimeout(dismiss, 4000);
+    return () => clearTimeout(id);
+  }, [finished, dismiss]);
 
   if (!timer) return null;
 
-  const total = timer.seconds;
-  const pct = remaining / total;
-  const radius = 44;
-  const circumference = 2 * Math.PI * radius;
-  const dash = circumference * pct;
-
-  const mins = String(Math.floor(remaining / 60)).padStart(2, "0");
+  const remaining = Math.max(0, Math.ceil(remainingMs / 1000));
+  const pct = Math.min(1, Math.max(0, remainingMs / (timer.total * 1000)));
+  const mins = Math.floor(remaining / 60);
   const secs = String(remaining % 60).padStart(2, "0");
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 backdrop-blur-sm pb-8">
-      <div className="bg-card border border-border rounded-3xl p-6 w-80 flex flex-col items-center gap-4">
-        <div className="flex items-center gap-2 self-stretch">
-          <Timer size={16} className="text-primary" />
-          <p className="text-sm text-muted-foreground flex-1 truncate">
-            {timer.exerciseName}
-          </p>
+    <div
+      role="timer"
+      aria-live="off"
+      className={
+        variant === "floating"
+          ? "fixed inset-x-3 z-50 bottom-[calc(env(safe-area-inset-bottom)+0.75rem)] mx-auto max-w-md"
+          : undefined
+      }
+    >
+      <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-card/95 backdrop-blur-md shadow-xl shadow-black/50">
+        <div className="flex items-center gap-3 pl-4 pr-2 py-2">
+          <Timer size={18} className={finished ? "text-emerald-400" : "text-primary"} />
+          <div className="flex-1 min-w-0">
+            <p className="text-[11px] uppercase tracking-widest text-muted-foreground truncate">
+              {finished ? "Descanso concluído" : `Descanso · ${timer.exerciseName}`}
+            </p>
+            <p className="text-2xl font-black tabular-nums leading-tight">
+              {finished ? "Bora!" : `${mins}:${secs}`}
+            </p>
+          </div>
+          {!finished && (
+            <button
+              type="button"
+              onClick={() => addRest(15)}
+              className="h-11 px-3 rounded-xl bg-secondary text-sm font-semibold tabular-nums active:bg-accent"
+            >
+              +15s
+            </button>
+          )}
           <button
-            onPointerDown={dismiss}
-            className="text-muted-foreground active:text-foreground"
+            type="button"
+            onClick={dismiss}
+            aria-label={finished ? "Fechar" : "Pular descanso"}
+            className="h-11 w-11 rounded-xl flex items-center justify-center text-muted-foreground active:bg-accent active:text-foreground"
           >
-            <X size={18} />
+            <X size={20} />
           </button>
         </div>
-
-        {/* Ring */}
-        <div className="relative flex items-center justify-center">
-          <svg width={104} height={104} className="-rotate-90">
-            <circle
-              cx={52}
-              cy={52}
-              r={radius}
-              fill="none"
-              stroke="currentColor"
-              strokeWidth={6}
-              className="text-secondary"
-            />
-            <circle
-              cx={52}
-              cy={52}
-              r={radius}
-              fill="none"
-              stroke="currentColor"
-              strokeWidth={6}
-              strokeDasharray={`${dash} ${circumference}`}
-              strokeLinecap="round"
-              className="text-primary transition-all duration-1000"
-            />
-          </svg>
-          <span className="absolute text-3xl font-bold tabular-nums">
-            {mins}:{secs}
-          </span>
+        <div className="h-1 bg-secondary">
+          <div
+            className={finished ? "h-full bg-emerald-400" : "h-full bg-primary transition-[width] duration-300 ease-linear"}
+            style={{ width: finished ? "100%" : `${pct * 100}%` }}
+          />
         </div>
-
-        <p className="text-xs text-muted-foreground">Descansando...</p>
-
-        <button
-          onPointerDown={dismiss}
-          className="w-full rounded-xl bg-secondary text-secondary-foreground py-3 text-sm font-medium active:bg-accent"
-        >
-          Pular descanso
-        </button>
       </div>
     </div>
   );

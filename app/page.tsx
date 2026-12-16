@@ -142,7 +142,7 @@ function WorkoutCard({ type, isToday }: { type: WorkoutType; isToday: boolean })
               </span>
               {isToday && (
                 <span
-                  className="text-[10px] font-bold px-1.5 py-0.5 rounded-full text-white"
+                  className="text-[10px] font-bold px-1.5 py-0.5 rounded-full text-black/90"
                   style={{ backgroundColor: meta.accentColor }}
                 >
                   Hoje

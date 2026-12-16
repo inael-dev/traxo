@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home, Dumbbell, History } from "lucide-react";
+import { Home, History } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const items = [

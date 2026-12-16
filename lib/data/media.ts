@@ -1,10 +1,17 @@
 import type { Exercise } from "./types";
 
-// MP4s de execução ficam no R2 como `<videoKey>.mp4`.
-const R2_BASE = process.env.NEXT_PUBLIC_R2_BASE_URL ?? "";
+// MP4s de execução e suas capas ficam em public/videos como `<videoKey>.mp4` / `.jpg`.
+// Mesma origem do app: o service worker consegue guardar para uso sem sinal.
+const BASE = "/videos";
 
-export function getVideoUrl(exercise: Pick<Exercise, "videoKey">): string | null {
-  if (!R2_BASE || R2_BASE.includes("PLACEHOLDER")) return null;
-  if (!exercise.videoKey) return null;
-  return `${R2_BASE}/${exercise.videoKey}.mp4`;
+type WithVideo = Pick<Exercise, "videoKey">;
+
+export function getVideoUrl(exercise: WithVideo): string | null {
+  return exercise.videoKey ? `${BASE}/${exercise.videoKey}.mp4` : null;
 }
+
+export function getPosterUrl(exercise: WithVideo): string | null {
+  return exercise.videoKey ? `${BASE}/${exercise.videoKey}.jpg` : null;
+}
+
+export const VIDEO_CACHE = "traxo-videos-v1";

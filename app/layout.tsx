@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
-import { RegisterSW } from "@/components/register-sw";
+import { AppBoot } from "@/components/app-boot";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -18,7 +18,7 @@ export const metadata: Metadata = {
     default: "Traxo",
     template: "%s · Traxo",
   },
-  description: "Acompanhe seus treinos, cargas e evolução. Fichas A, B e C com histórico completo.",
+  description: "Acompanhe seus treinos, cargas e evolução. Ficha de 5 dias com vídeo de execução e histórico completo.",
   applicationName: "Traxo",
   keywords: ["treino", "academia", "musculação", "ficha de treino", "carga", "séries", "repetições"],
   authors: [{ name: "Inael" }],
@@ -73,7 +73,7 @@ export default function RootLayout({
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-background text-foreground">
-        <RegisterSW />
+        <AppBoot />
         {children}
       </body>
     </html>
