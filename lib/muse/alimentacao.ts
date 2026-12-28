@@ -11,35 +11,17 @@ import {
   ehRefeicaoId,
   getRefeicao,
 } from "@/lib/data/alimentacao";
-import type { Refeicao, RefeicaoId } from "@/lib/data/alimentacao";
+import type { RefeicaoId } from "@/lib/data/alimentacao";
+import { refeicaoDaHora, refeicoesQueFaltam } from "@/lib/refeicoes";
 import { ErroEntrada } from "./auth";
-import { agoraFortaleza, dataValida, paraMinutos, somarDias } from "./tempo";
+import { agoraFortaleza, dataValida, somarDias } from "./tempo";
 import { andamentoDoTreino } from "./treino";
 
 // ─── Lógica pura ──────────────────────────────────────────────────────────────
 
-/**
- * Refeição da hora: a que tem a janela aberta; fora de janela, a próxima do dia;
- * depois da última janela (22:30), o café da manhã de amanhã.
- */
-export function refeicaoDaHora(minutos: number): { refeicao: Refeicao; amanha: boolean } {
-  const atual = REFEICOES.find(
-    (r) => minutos >= paraMinutos(r.janela.inicio) && minutos <= paraMinutos(r.janela.fim)
-  );
-  if (atual) return { refeicao: atual, amanha: false };
-  const proxima = REFEICOES.find((r) => paraMinutos(r.janela.inicio) > minutos);
-  if (proxima) return { refeicao: proxima, amanha: false };
-  return { refeicao: REFEICOES[0], amanha: true };
-}
-
 export function lerRefeicaoId(v: unknown): RefeicaoId {
   if (!ehRefeicaoId(v)) throw new ErroEntrada("Refeição inválida. Use cafe, almoco, lanche, jantar ou ceia.");
   return v;
-}
-
-/** Refeições obrigatórias que ainda não foram marcadas (a ceia é opcional). */
-export function refeicoesQueFaltam(feitas: RefeicaoId[]): RefeicaoId[] {
-  return REFEICOES.filter((r) => !r.opcional && !feitas.includes(r.id)).map((r) => r.id);
 }
 
 export function equivalentes(grupo: string | null) {
@@ -104,6 +86,16 @@ export async function refeicoesFeitasEm(userId: string, data: string): Promise<R
   const feitas = linhas.map((l) => l.refeicao);
   // na ordem do dia
   return REFEICOES.map((r) => r.id).filter((id) => feitas.includes(id));
+}
+
+/** Marcações do dia com a opção escolhida, para o app. */
+export async function marcacoesEm(userId: string, agora = new Date()) {
+  const { data } = agoraFortaleza(agora);
+  const linhas = await db
+    .select({ refeicao: refeicoesFeitas.refeicao, opcao: refeicoesFeitas.opcao })
+    .from(refeicoesFeitas)
+    .where(and(eq(refeicoesFeitas.userId, userId), eq(refeicoesFeitas.data, data)));
+  return { data, feitas: linhas };
 }
 
 export async function alimentacaoAgora(userId: string, pedida: string | null, agora = new Date()) {
