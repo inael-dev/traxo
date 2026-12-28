@@ -182,6 +182,8 @@ export const ORIENTACAO = {
   semJejum:
     "Não ficar longos períodos sem comer; o jantar sempre com proteína, nunca só pão com suco.",
   ceia: "Ceia: usar se houver fome, intervalo longo entre o jantar e o sono, ou treino pesado.",
+  refluxo:
+    "Refluxo ou azia: observar a tolerância ao café e evitar refeições muito volumosas ou deitar logo depois de comer.",
 } as const;
 
 export const ORIENTACOES_GERAIS: string[] = [
@@ -191,14 +193,15 @@ export const ORIENTACOES_GERAIS: string[] = [
   ORIENTACAO.creatina,
   ORIENTACAO.fibras,
   ORIENTACAO.semJejum,
+  ORIENTACAO.refluxo,
 ];
 
 // Só o que vale para cada refeição. Água e creatina são do dia e vão no resumo.
 export const ORIENTACOES_POR_REFEICAO: Record<RefeicaoId, string[]> = {
-  cafe: [ORIENTACAO.fibras],
+  cafe: [ORIENTACAO.fibras, ORIENTACAO.refluxo],
   almoco: [ORIENTACAO.poucoOleo, ORIENTACAO.fibras],
   lanche: [ORIENTACAO.preTreino],
-  jantar: [ORIENTACAO.semJejum, ORIENTACAO.poucoOleo],
+  jantar: [ORIENTACAO.semJejum, ORIENTACAO.poucoOleo, ORIENTACAO.refluxo],
   ceia: [ORIENTACAO.ceia],
 };
 
@@ -316,3 +319,25 @@ export const GRUPO_IDS = Object.keys(EQUIVALENTES) as GrupoId[];
 export function ehGrupoId(v: unknown): v is GrupoId {
   return typeof v === "string" && (GRUPO_IDS as string[]).includes(v);
 }
+
+// ─── Complementos da tabela de equivalentes ───────────────────────────────────
+
+export const COMBINACOES_DE_SALADA: string[] = [
+  "Alface, tomate e cenoura.",
+  "Vinagrete de pepino e tomate.",
+  "Alface, beterraba e cenoura.",
+  "Abobrinha e cenoura refogadas com alho, cebola e tomate.",
+  "Brócolis, couve-flor e cenoura cozidos.",
+  "Couve refogada com alho.",
+  "Abóbora e abobrinha assadas.",
+  "Berinjela refogada com tomate.",
+];
+
+export const ORIENTACAO_VERDURAS =
+  "Variar as verduras e os legumes ao longo da semana, alternando preparações cruas, cozidas, refogadas e assadas. Preferir temperos naturais, como alho, limão, ervas e cheiro-verde.";
+
+export const ORIENTACOES_DE_USO: string[] = [
+  "Pesos de arroz, feijão, macarrão, carnes, tubérculos e preparações são depois do cozimento, salvo indicação diferente.",
+  "Prefira frutas inteiras aos sucos, sempre que possível, para preservar fibras e favorecer a saciedade.",
+  "Preparações grelhadas e refogadas devem usar o mínimo de gordura possível.",
+];
