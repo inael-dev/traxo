@@ -15,6 +15,13 @@
       "when": 1779044938479,
       "tag": "0001_minor_iceman",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798468501274,
+      "tag": "0002_curved_wild_pack",
+      "breakpoints": true
     }
   ]
 }

@@ -4,6 +4,7 @@ import {
   varchar,
   integer,
   numeric,
+  date,
   jsonb,
   timestamp,
   primaryKey,
@@ -107,6 +108,17 @@ export const sessionSets = pgTable("session_sets", {
   repsCompleted:  integer("reps_completed"),
   completedAt:    timestamp("completed_at").defaultNow().notNull(),
 });
+
+// ─── Refeições marcadas como feitas (integração Muse) ────────────────────────
+
+export const refeicoesFeitas = pgTable("refeicoes_feitas", {
+  userId:     uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  data:       date("data").notNull(),                       // dia em Fortaleza
+  refeicao:   varchar("refeicao", { length: 10 }).notNull(), // cafe | almoco | lanche | jantar | ceia
+  opcao:      integer("opcao"),                              // 1 | 2 | null
+  observacao: varchar("observacao", { length: 300 }),
+  criadoEm:   timestamp("criado_em").defaultNow().notNull(),
+}, (t) => [primaryKey({ columns: [t.userId, t.data, t.refeicao] })]);
 
 // ─── Types inferidos ──────────────────────────────────────────────────────────
 
